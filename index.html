@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Інструкція №80 | Дії за сигналами оповіщення</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --text: #1a1a1a;
+      --card: #ffffff;
+      --primary: #d32f2f;
+      --primary-light: #ff6b6b;
+      --secondary: #1976d2;
+      --accent: #ff9800;
+      --border: #e0e0e0;
+      --shadow: 0 4px 12px rgba(0,0,0,0.08);
+      --radius: 10px;
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #0f1115;
+      --text: #e6e6e6;
+      --card: #1a1d24;
+      --border: #2d323b;
+      --shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+    }
+    header {
+      background: var(--card);
+      padding: 1.2rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    h1 { font-size: 1.3rem; font-weight: 700; color: var(--primary); }
+    .emergency-numbers {
+      display: flex;
+      gap: 0.8rem;
+      font-weight: 600;
+    }
+    .emergency-numbers a {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--bg);
+      padding: 0.4rem 0.7rem;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      transition: all 0.2s;
+    }
+    .emergency-numbers a:hover { background: var(--primary); color: white; }
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      flex-wrap: wrap;
+    }
+    button, .btn {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+    button:hover, .btn:hover { opacity: 0.9; }
+    .btn-outline { background: transparent; border: 1px solid var(--secondary); color: var(--secondary); }
+    .btn-outline:hover { background: var(--secondary); color: white; }
+    
+    nav {
+      background: var(--card);
+      padding: 0.8rem 1.2rem;
+      overflow-x: auto;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--border);
+    }
+    nav ul {
+      display: flex;
+      gap: 0.8rem;
+      list-style: none;
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 0.4rem 0.8rem;
+      border-radius: var(--radius);
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+    nav a:hover { background: var(--bg); color: var(--primary); }
+
+    main {
+      max-width: 900px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+    section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    details {
+      width: 100%;
+    }
+    summary {
+      padding: 1rem 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: transparent;
+      transition: background 0.2s;
+    }
+    summary::-webkit-details-marker { display: none; }
+    summary::after {
+      content: "▼";
+      transition: transform 0.3s;
+      font-size: 0.8rem;
+      color: var(--secondary);
+    }
+    details[open] summary::after { transform: rotate(180deg); }
+    .content {
+      padding: 1rem 1.2rem 1.5rem;
+      border-top: 1px dashed var(--border);
+    }
+    h2 { font-size: 1.2rem; margin-bottom: 0.8rem; color: var(--primary); }
+    h3 { font-size: 1.05rem; margin: 1rem 0 0.5rem; color: var(--secondary); }
+    ul, ol { padding-left: 1.2rem; margin: 0.5rem 0 1rem; }
+    li { margin-bottom: 0.4rem; }
+    .highlight { background: rgba(211, 47, 47, 0.1); padding: 0.2rem 0.4rem; border-radius: 4px; font-weight: 500; }
+    .checklist { list-style: none; padding: 0; }
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      margin-bottom: 0.6rem;
+    }
+    .checklist input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      cursor: pointer;
+      margin-top: 0.2rem;
+    }
+    .emergency-mode {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: var(--primary);
+      color: white;
+      z-index: 2000;
+      padding: 2rem;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .emergency-mode.active { display: flex; flex-direction: column; justify-content: center; align-items: center; }
+    .emergency-mode h2 { color: white; font-size: 2rem; margin-bottom: 1.5rem; }
+    .emergency-mode p { font-size: 1.2rem; max-width: 600px; margin-bottom: 1rem; }
+    .emergency-mode button { background: white; color: var(--primary); font-size: 1.2rem; padding: 0.8rem 2rem; margin-top: 1rem; }
+    .close-emergency { position: absolute; top: 1rem; right: 1rem; font-size: 1.5rem; cursor: pointer; }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #777;
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media print {
+      header, nav, .controls, .emergency-mode, footer { display: none; }
+      body { background: white; color: black; }
+      section { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+      details { display: block; }
+      .content { display: block !important; }
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.1rem; }
+      .emergency-numbers { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-top">
+      <h1>🚨 ІНСТРУКЦІЯ №80</h1>
+      <div class="emergency-numbers">
+        <a href="tel:101">🚒 101</a>
+        <a href="tel:102">🚓 102</a>
+        <a href="tel:103">🚑 103</a>
+        <a href="tel:112">🌐 112</a>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="themeToggle">🌙 Темна тема</button>
+      <button id="emergencyMode">🚨 Режим «Швидкий доступ»</button>
+      <button class="btn-outline" onclick="window.print()">🖨️ Друк</button>
+    </div>
+  </header>
+
+  <nav>
+    <ul>
+      <li><a href="#prep">Підготовка</a></li>
+      <li><a href="#air-raid">Повітряна тривога</a></li>
+      <li><a href="#fire">Пожежа</a></li>
+      <li><a href="#radiation">Радіація</a></li>
+      <li><a href="#chemical">Хімія</a></li>
+      <li><a href="#evac-shelter">Евакуація з укриття</a></li>
+      <li><a href="#home-way">Вдома / в дорозі</a></li>
+      <li><a href="#no-shelter">Без укриття</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section id="prep">
+      <details open>
+        <summary>📋 1. Підготовчі заходи</summary>
+        <div class="content">
+          <ul class="checklist">
+            <li><input type="checkbox"> Заклад розмістив покажчики напрямку руху для евакуації</li>
+            <li><input type="checkbox"> Визначені особи для перевірки приміщень після евакуації</li>
+            <li><input type="checkbox"> Забезпечено супровід учасників освітнього процесу під час укриття</li>
+            <li><input type="checkbox"> Учасники ознайомлені з розташуванням захисних споруд та правилами поведінки</li>
+            <li><input type="checkbox"> Учасники вміють виконувати дії згідно з Планом реагування / Інструкцією</li>
+          </ul>
+          <p><em>Відмічайте виконані пункти. Чек-листи зберігаються локально у вашому браузері.</em></p>
+        </div>
+      </details>
+    </section>
+
+    <section id="air-raid">
+      <details>
+        <summary>🔊 2. Дії за сигналом «Увага всім! Повітряна тривога»</summary>
+        <div class="content">
+          <ul>
+            <li><strong>Черговий:</strong> негайно вмикає систему оповіщення закладу.</li>
+            <li><strong>Викладач:</strong> словесно сповіщає студентів, припиняє заняття.</li>
+            <li><strong>Евакуація:</strong> викладач та черговий координують рух від кабінету до укриття. Студенти самоорганізовуються. В умовах обмеженого простору виходять групами.</li>
+            <li><strong>Відповідальні:</strong> знаходяться у визначених місцях, регулюють рух, контролюють порядок біля входу в укриття.</li>
+            <li><strong>Медичний працівник:</strong> готовий до надання допомоги у відведеному місці.</li>
+            <li><strong>Студенти на подвір'ї:</strong> під наглядом або самостійно рухаються до укриття.</li>
+            <li><strong>В укритті:</strong> швидко та обережно займають місця. Відповідальний перевіряє наявність усіх за списками. Викладачі заспокоюють присутніх.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="fire">
+      <details>
+        <summary>🔥 3. Дії під час пожежі</summary>
+        <div class="content">
+          <h3>Якщо ви виявили пожежу:</h3>
+          <ul>
+            <li>Негайно зателефонуйте <strong>101</strong> (назвіть адресу, місце загоряння, посаду, ПІБ).</li>
+            <li>Сповістіть директора.</li>
+            <li>Зустріньте пожежних, вживайте заходів щодо гасіння наявними засобами.</li>
+          </ul>
+          <h3>Директор закладу зобов'язаний:</h3>
+          <ul>
+            <li>Керувати евакуацією та гасінням до прибуття рятувальників.</li>
+            <li>Організувати відключення електро- та газопостачання.</li>
+            <li>Заборонити залишати студентів без нагляду.</li>
+            <li>При залишенні приміщень зачинити двері та вікна.</li>
+            <li>Організувати перевірку всіх евакуйованих за списками.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="radiation">
+      <details>
+        <summary>☢️ 4. Радіоактивне зараження</summary>
+        <div class="content">
+          <ol>
+            <li>Оповістити працівників та студентів (відповідальний: директор).</li>
+            <li>Укрити студентів у приміщенні, провести герметизацію (вікна, двері, щілини) (відповідальні: класні керівники).</li>
+            <li>Організувати йодопрофілактику (медсестра, класні керівники).</li>
+            <li>Прогнозувати обстановку за даними штабу ЦЗ (директор).</li>
+            <li><span class="highlight">Харчування/Вода:</span> лише закриті продукти/ консервація. Не їсти овочі з забрудненого ґрунту, не пити з відкритих джерел. Колодязі накрити.</li>
+            <li><span class="highlight">Захист:</span> щоденне вологе прибирання. На забрудненій місцевості використовувати: респіратор/маску/хустку, захисний одяг/плащ/накидку, гумове взуття та рукавиці.</li>
+            <li>Уточнити час евакуації. Забезпечити першочерговий вивіз студентів.</li>
+            <li>Зібрати «тривожну валізу» (документи, ліки, вода, продукти, засоби гігієни). Перед виходом відключити комунальні мережі, одягнути засоби захисту.</li>
+            <li>На новому місці: провести дезактивацію одягу/взуття та санітарну обробку шкіри (знімати одяг спиною до вітру, обробити відкриті ділянки водою/розчином).</li>
+          </ol>
+        </div>
+      </details>
+    </section>
+
+    <section id="chemical">
+      <details>
+        <summary>🧪 5. Хімічна небезпека</summary>
+        <div class="content">
+          <h3>🔴 Аміак, хлор</h3>
+          <ul>
+            <li>Негайно вивести студентів у безпечне місце або укрити в приміщенні з герметизацією.</li>
+            <li>Герметизувати продукти та воду.</li>
+            <li>Евакуювати після проходження хмари, якщо не встигли раніше.</li>
+            <li>Надати першу допомогу, за потреби госпіталізувати.</li>
+          </ul>
+          <h3>🟡 Ртуть та її пари</h3>
+          <ul>
+            <li>Негайно повідомити штаб міста.</li>
+            <li>Вивести людей, обмежити доступ до зони.</li>
+            <li>Механічне збирання ртуті (вакуумний відсос).</li>
+            <li>Організувати демеркуризацію та контроль (парів ≤ 0,0003 мг/м³).</li>
+            <li>Повторний контроль через 7 днів.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="evac-shelter">
+      <details>
+        <summary>🏃 6. Вимушена евакуація з укриття</summary>
+        <div class="content">
+          <p>Проводиться <strong>тільки</strong> за умов:</p>
+          <ul>
+            <li>Пошкодження споруди, що робить перебування неможливим</li>
+            <li>Затоплення укриття</li>
+            <li>Пожежа всередині або небезпечна концентрація газів</li>
+            <li>Критичне падіння рівня кисню або перевищення допустимих норм шкідливих речовин</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="home-way">
+      <details>
+        <summary>🏠🛣️ 7. Тривога вдома або в дорозі</summary>
+        <div class="content">
+          <ul>
+            <li>Якщо тривога застала <strong>вдома</strong>: залишайтеся в безпечному місці, не виходьте.</li>
+            <li>Складіть <strong>безпечний маршрут</strong> до закладу/дому, заздалегідь визначте укриття на шляху.</li>
+            <li>Рухайтеся лише за маршрутом, не зупиняйтеся і не звертайте без потреби.</li>
+            <li>Якщо не встигаєте додому/до закладу: прямуйте до найближчого укриття і перебувайте <strong>всередині</strong>, а не біля входу.</li>
+            <li><span class="highlight">НЕ ТОРКАЙТЕСЯ</span> оголених дротів, підозрілих предметів. Дотримуйтесь мінної безпеки.</li>
+            <li>Повідомте чергового або класного керівника про ваше місцезнаходження.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <section id="no-shelter">
+      <details>
+        <summary>🧱 8. Якщо не встигли до укриття під час обстрілу</summary>
+        <div class="content">
+          <p>Рекомендації ДСНС:</p>
+          <ul>
+            <li>Негайно перейдіть у приміщення <strong>без вікон</strong> або скористайтеся <span class="highlight">правилом двох стін</span> (перша приймає вибух, друга захищає від уламків).</li>
+            <li>При пожежі чи руйнуванні будинку: зателефонуйте <strong>101</strong> (адреса, поверх), швидко покиньте небезпечне місце.</li>
+            <li>При вибуху в будинку: самостійно залиште будівлю, <strong>залиште двері відчиненими</strong> для рятувальників.</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+  </main>
+
+  <div id="emergency-overlay" class="emergency-mode">
+    <div class="close-emergency" onclick="toggleEmergencyMode()">✕</div>
+    <h2>🚨 ЕКСТРЕНА ІНСТРУКЦІЯ</h2>
+    <p id="emergency-text">ТРИВОГА ЗАРАЗ:</p>
+    <div style="max-width: 500px; text-align: left; margin: 1rem 0; background: rgba(255,255,255,0.15); padding: 1.5rem; border-radius: 10px;">
+      <p>✅ 1. Залиште все, візьміть телефон, документи, воду.</p>
+      <p>✅ 2. Негайно рухайтесь до найближчого укриття.</p>
+      <p>✅ 3. Якщо не встигаєте: правило двох стін / приміщення без вікон.</p>
+      <p>✅ 4. Не підходьте до вікон, не користуйтесь ліфтом.</p>
+      <p>✅ 5. Повідомте рідних про місцезнаходження.</p>
+    </div>
+    <button onclick="window.location.href='tel:112'">📞 Викликати 112</button>
+  </div>
+
+  <footer>
+    <p>Розроблено на підставі Інструкції №80 | Анікушин Р.С.</p>
+    <p>Цей документ призначений для швидкого ознайомлення. Першочергово дотримуйтесь офіційних розпоряджень ДСНС та командування закладу.</p>
+  </footer>
+
+  <script>
+    // Theme Toggle
+    const themeBtn = document.getElementById('themeToggle');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (prefersDark) document.body.setAttribute('data-theme', 'dark');
+    themeBtn.textContent = prefersDark ? '☀️ Світла тема' : '🌙 Темна тема';
+
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.getAttribute('data-theme') === 'dark';
+      document.body.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      themeBtn.textContent = isDark ? '🌙 Темна тема' : '☀️ Світла тема';
+      localStorage.setItem('theme', isDark ? 'light' : 'dark');
+    });
+
+    // Emergency Mode
+    const emergencyBtn = document.getElementById('emergencyMode');
+    const emergencyOverlay = document.getElementById('emergency-overlay');
+    function toggleEmergencyMode() {
+      emergencyOverlay.classList.toggle('active');
+      emergencyBtn.textContent = emergencyOverlay.classList.contains('active') ? '❌ Закрити' : '🚨 Режим «Швидкий доступ»';
+    }
+    emergencyBtn.addEventListener('click', toggleEmergencyMode);
+
+    // Smooth Scroll for Nav
+    document.querySelectorAll('nav a').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        target.scrollIntoView({ behavior: 'smooth' });
+        if(target.querySelector('details')) target.querySelector('details').open = true;
+      });
+    });
+
+    // Save Checklist State
+    document.querySelectorAll('.checklist input[type="checkbox"]').forEach(cb => {
+      const id = cb.closest('section').id + '_' + cb.parentElement.textContent.trim().slice(0, 20);
+      cb.checked = localStorage.getItem(id) === 'true';
+      cb.addEventListener('change', () => localStorage.setItem(id, cb.checked));
+    });
+
+    // Keyboard shortcut for emergency mode (Press 'E')
+    document.addEventListener('keydown', e => {
+      if(e.key.toLowerCase() === 'e' && !e.ctrlKey && !e.metaKey) {
+        toggleEmergencyMode();
+      }
+    });
+  </script>
+</body>
+</html>
